@@ -39,7 +39,7 @@
       --ease: cubic-bezier(.2, .7, .2, 1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; overflow-x: clip; }
+    html { scroll-behavior: smooth; overflow-x: clip; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     body {
       font-family: "Inter", system-ui, sans-serif; font-weight: 400;
       background: var(--bg); color: var(--text); line-height: 1.7;
@@ -296,10 +296,10 @@
       margin-bottom: 30px; padding: 12px 18px; max-width: 520px; min-height: 76px;
       border-left: 2px solid var(--gold-2); background: linear-gradient(90deg, rgba(227,184,98,.07), transparent 85%);
     }
-    .cmd-line { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+    .cmd-line { white-space: pre-wrap; overflow-wrap: anywhere; }
     .cmd-path { color: var(--gold-2); }
     .cmd-typed { color: var(--text); }
-    .cmd-out { color: var(--muted); min-height: 1.75em; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+    .cmd-out { color: var(--muted); min-height: 1.75em; white-space: normal; overflow-wrap: anywhere; }
     .cmd-out b { color: var(--gold-1); font-weight: 500; }
     .cmd-caret { display: inline-block; width: .6em; height: 2px; background: var(--gold-1); vertical-align: -2px; margin-left: 1px; animation: blink 1s steps(1) infinite; }
     @keyframes blink { 50% { opacity: 0; } }
@@ -364,8 +364,8 @@
       .cv { padding: 34px 26px; text-align: center; justify-content: center; }
       .cv-actions { justify-content: center; width: 100%; }
       .cv-actions .btn { flex: 1 1 100%; }
-      .cmd { font-size: .76rem; min-height: 96px; }
-      .cmd-out { white-space: normal; }
+      .cmd { font-size: .78rem; line-height: 1.6; min-height: 0; height: calc(3 * 1.6em + 26px); padding: 12px 14px; overflow: hidden; }
+      .cmd-out { min-height: 3.2em; }
       .repos { grid-template-columns: 1fr; }
     }
 
@@ -436,6 +436,7 @@
       nav.open .menu-btn span:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
       .nav-links { padding: 6px 20px 22px; }
     }
+    @media (max-width: 600px) { .cmd-user { display: none; } }
     @media (max-width: 359px) {
       .logo > .gold { display: none; }
     }
@@ -585,7 +586,7 @@
         <h1 class="reveal d1"><span class="name-fill">Matheus Gustavo</span><span class="name-line">Bertaglia Cardoso</span></h1>
         <p class="subtitle reveal d2" data-en="Code, data and purpose.">Código, dados e propósito.</p>
         <div class="cmd reveal d2" aria-hidden="true">
-          <div class="cmd-line"><span class="cmd-path">C:\Users\Matheus&gt;</span> <span class="cmd-typed" id="cmdTyped"></span><span class="cmd-caret" id="cmdCaret"></span></div>
+          <div class="cmd-line"><span class="cmd-path">C:\<span class="cmd-user">Users\Matheus</span>&gt;</span> <span class="cmd-typed" id="cmdTyped"></span><span class="cmd-caret" id="cmdCaret"></span></div>
           <div class="cmd-out" id="cmdOut"></div>
         </div>
         <p class="lead reveal d2" data-en="IT professional with <strong>over five years</strong> in support, infrastructure and networking, and a developer with a solid database background. I keep environments stable and turn real needs into practical, secure solutions.">Profissional de TI com <strong>mais de 5 anos</strong> em suporte, infraestrutura e redes, e programador com base sólida em banco de dados. Mantenho ambientes estáveis e transformo necessidades reais em soluções práticas e seguras.</p>
@@ -1005,17 +1006,16 @@
           ['start next-challenge.exe', 'Starting... <b>ready to go.</b>'],
         ],
       };
-      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const show = l => { typed.textContent = STEPS[l][0][0]; out.innerHTML = STEPS[l][0][1]; };
-        show(LANG); langListeners.push(show); return;
-      }
       const wait = ms => new Promise(r => setTimeout(r, ms));
+      const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
       (async function loop() {
         for (let k = 0; ; k = (k + 1) % 3) {
           const [cmd, res] = STEPS[LANG][k];
           typed.textContent = ''; out.innerHTML = '';
           await wait(500);
-          for (const ch of cmd) { typed.textContent += ch; await wait(60 + Math.random() * 60); }
+          // Com "Reduzir movimento" ligado (comum no iPhone) o comando aparece inteiro, mas a resposta continua vindo depois
+          if (calm) { typed.textContent = cmd; await wait(700); }
+          else { for (const ch of cmd) { typed.textContent += ch; await wait(60 + Math.random() * 60); } }
           await wait(450);
           out.innerHTML = STEPS[LANG][k][1];
           await wait(3200);
