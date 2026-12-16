@@ -39,7 +39,7 @@
       --ease: cubic-bezier(.2, .7, .2, 1);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
     body {
       font-family: "Inter", system-ui, sans-serif; font-weight: 400;
       background: var(--bg); color: var(--text); line-height: 1.7;
@@ -390,7 +390,7 @@
     @media (max-width: 1260px) {
       .menu-btn { display: block; }
       .nav-links {
-        position: fixed; inset: 76px 0 auto 0; flex-direction: column; gap: 0; padding: 10px 28px 26px;
+        position: fixed; inset: 76px 0 auto 0; width: 100%; max-width: 100vw; box-sizing: border-box; flex-direction: column; gap: 0; padding: 10px 28px 26px;
         background: rgba(6,9,15,.97); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line);
         opacity: 0; transform: translateY(-10px); pointer-events: none; transition: opacity .35s, transform .35s var(--ease);
       }
@@ -409,9 +409,23 @@
       .xp-item { padding: 26px 22px; }
       .fact.big b { font-size: 1.6rem !important; }
     }
-    @media (max-width: 420px) {
-      .logo > .gold { font-size: .72rem; letter-spacing: .14em; }
-      .lang button { padding: 0 9px; }
+    @media (max-width: 600px) {
+      nav .wrap { padding: 0 16px; gap: 10px; }
+      .logo { gap: 9px; min-width: 0; flex: 1 1 auto; }
+      .logo .mc { width: 40px; height: 40px; }
+      .logo > .gold { font-size: .7rem; letter-spacing: .12em; overflow: hidden; text-overflow: ellipsis; }
+      .nav-right { gap: 10px; flex: none; }
+      .lang { height: 34px; }
+      .lang button { padding: 0 9px; font-size: .64rem; letter-spacing: .12em; }
+      .menu-btn { width: 40px; height: 40px; }
+      .menu-btn span { left: 11px; right: 11px; }
+      .menu-btn span:nth-child(1) { top: 14px; } .menu-btn span:nth-child(2) { top: 19.5px; } .menu-btn span:nth-child(3) { top: 25px; }
+      nav.open .menu-btn span:nth-child(1) { transform: translateY(5.5px) rotate(45deg); }
+      nav.open .menu-btn span:nth-child(3) { transform: translateY(-5.5px) rotate(-45deg); }
+      .nav-links { padding: 6px 20px 22px; }
+    }
+    @media (max-width: 359px) {
+      .logo > .gold { display: none; }
     }
 
     /* RODAPÉ */
@@ -632,7 +646,7 @@
         <article class="xp-item lux reveal now">
           <span class="xp-dot"></span>
           <div class="xp-top"><h3 data-en="IT Technician">Técnico de TI</h3><span class="xp-date" data-en="Jun 2026 — present">Jun 2026 — atual</span></div>
-          <span class="xp-org" data-en="Support &amp; Infrastructure · Santa Cruz do Rio Pardo">Suporte &amp; Infraestrutura · Santa Cruz do Rio Pardo</span>
+          <span class="xp-org" data-en="Cartório Cichetto · Notary and Protest Office">Cartório Cichetto · Tabelionato de Notas e de Protesto</span>
           <p data-en="Responsible for day-to-day IT operations: Windows workstations and servers, network equipment, end-user support, business applications and IT asset inventory.">Responsável pela operação diária de TI: estações e servidores Windows, equipamentos de rede, suporte aos usuários, aplicações de negócio e inventário de ativos.</p>
           <div class="xp-tags"><span>Windows Server</span><span data-en="Networking">Redes</span><span data-en="End-user support">Suporte ao usuário</span><span data-en="Asset management">Gestão de ativos</span></div>
         </article>
@@ -1004,6 +1018,11 @@
       const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
       const icoRepo = '<span class="ico sm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H19v16H7.5A2.5 2.5 0 0 0 5 20.5v-16Z"/><path d="M5 20.5A2.5 2.5 0 0 0 7.5 23H19v-5M9 6h6"/></svg></span>';
       const star = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/></svg>';
+      // Reserva: aparece se o GitHub não responder e não houver nada guardado no navegador.
+      const RESERVA = [
+        { name: 'minhas-financas', description: 'Sistema pessoal de gestão e planejamento financeiro', html_url: 'https://github.com/mgbertagliac/minhas-financas', language: 'HTML', stargazers_count: 0, pushed_at: null },
+      ];
+      const KEY = 'gh_repos_v1', TTL = 6 * 60 * 60 * 1000;
       let state = null, list = [];
       const render = () => {
         const t = T[LANG];
@@ -1018,17 +1037,28 @@
             <div class="repo-meta">
               ${x.language ? `<span><i class="dot" style="background:${colors[x.language] || 'var(--gold-2)'}"></i>${esc(x.language)}</span>` : ''}
               <span>${star}${x.stargazers_count}</span>
-              <span>${t.upd} ${new Date(x.pushed_at || x.updated_at).toLocaleDateString(t.loc)}</span>
+              ${(x.pushed_at || x.updated_at) ? `<span>${t.upd} ${new Date(x.pushed_at || x.updated_at).toLocaleDateString(t.loc)}</span>` : ''}
             </div>
           </a>`).join('');
       };
       langListeners.push(() => { if (state) render(); });
-      try {
-        const r = await fetch('https://api.github.com/users/mgbertagliac/repos?sort=updated&per_page=30');
-        if (!r.ok) throw new Error(r.status);
-        list = (await r.json()).filter(x => !x.fork && x.name.toLowerCase() !== 'mgbertagliac.github.io').slice(0, 6);
-        state = list.length ? 'ok' : 'none';
-      } catch (e) { state = 'fail'; }
+      let cache = null;
+      try { cache = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+      if (cache && Date.now() - cache.t < TTL) {
+        list = cache.list; state = list.length ? 'ok' : 'none';
+      } else {
+        try {
+          const r = await fetch('https://api.github.com/users/mgbertagliac/repos?sort=updated&per_page=30');
+          if (!r.ok) throw new Error(r.status);
+          list = (await r.json()).filter(x => !x.fork && x.name.toLowerCase() !== 'mgbertagliac.github.io').slice(0, 6)
+            .map(x => ({ name: x.name, description: x.description, html_url: x.html_url, language: x.language, stargazers_count: x.stargazers_count, pushed_at: x.pushed_at || x.updated_at }));
+          try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), list })); } catch (e) {}
+          state = list.length ? 'ok' : 'none';
+        } catch (e) {
+          list = (cache && cache.list && cache.list.length) ? cache.list : RESERVA;
+          state = list.length ? 'ok' : 'fail';
+        }
+      }
       render();
     })();
 
