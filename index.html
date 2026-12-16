@@ -113,14 +113,19 @@
     }
     .hero::after { content: ""; position: absolute; inset: 0 0 auto 0; height: 190px; pointer-events: none; background: linear-gradient(180deg, rgba(6,9,15,.92), rgba(6,9,15,0)); }
     .hero .wrap { position: relative; width: 100%; padding-top: 90px; padding-bottom: 90px; }
-    .hero-text { max-width: 560px; }
+    .hero-text { max-width: 600px; }
     .kicker { display: flex; align-items: center; gap: 16px; font-size: .72rem; letter-spacing: .38em; text-transform: uppercase; color: var(--gold-2); margin-bottom: 30px; }
     .kicker::before { content: ""; width: 48px; height: 1px; background: var(--gold-grad); }
-    h1 {
-      font-family: "Cinzel", serif; font-weight: 600;
-      font-size: clamp(2.5rem, 5.4vw, 4.6rem); line-height: 1.04; letter-spacing: .01em; margin-bottom: 26px;
+    h1 { margin-bottom: 30px; font-family: "Cinzel", serif; font-weight: 700; font-size: clamp(1.6rem, 7.3vw, 3.1rem); line-height: 1.08; letter-spacing: .04em; }
+    .name-fill {
+      display: block; white-space: nowrap;
+      background: linear-gradient(110deg, #9c6a25 0%, #e3b862 22%, #fff4cf 38%, #e3b862 52%, #b9832f 72%, #f4d98f 100%);
+      background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 6px 26px rgba(227,184,98,.22));
+      animation: shine 7s ease-in-out infinite;
     }
-    h1 .light { display: block; font-weight: 500; font-size: .62em; letter-spacing: .14em; margin-top: 10px; }
+    @keyframes shine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+    .name-line { display: block; white-space: nowrap; color: transparent; -webkit-text-stroke: 1.2px rgba(232,196,120,.9); }
     .subtitle { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: clamp(1.4rem, 2.4vw, 1.9rem); color: var(--gold-1); opacity: .92; margin-bottom: 22px; }
     .lead { color: var(--muted); font-size: 1.04rem; font-weight: 300; margin-bottom: 42px; max-width: 480px; }
     .btns { display: flex; gap: 16px; flex-wrap: wrap; }
@@ -366,6 +371,7 @@
       section { padding: 90px 0; }
     }
     @media (max-width: 420px) {
+      .name-line { -webkit-text-stroke-width: 1px; }
       .btn { width: 100%; }
       .edu-card, .group { padding: 32px 24px; }
     }
@@ -453,7 +459,7 @@
     <div class="wrap">
       <div class="hero-text">
         <div class="kicker reveal">Tecnologia da Informação</div>
-        <h1 class="reveal d1"><span class="gold">Matheus Gustavo</span><span class="gold light">BERTAGLIA CARDOSO</span></h1>
+        <h1 class="reveal d1"><span class="name-fill">Matheus Gustavo</span><span class="name-line">Bertaglia Cardoso</span></h1>
         <p class="subtitle reveal d2">Código, dados e propósito.</p>
         <div class="cmd reveal d2" aria-hidden="true">
           <div class="cmd-line"><span class="cmd-path">C:\Users\Matheus&gt;</span> <span class="cmd-typed" id="cmdTyped"></span><span class="cmd-caret" id="cmdCaret"></span></div>
